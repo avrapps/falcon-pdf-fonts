@@ -104,8 +104,8 @@ def face_entry(path):
     family_class = "mono" if "mono" in lower else ("serif" if "serif" in lower and "sans" not in lower else "sans")
     if fs_type & 0x0002 or fs_type & 0x0200:
         sys.exit(f"{path.name}: licence flag fsType={fs_type:#06x} does not allow embedding")
-    if "glyf" not in t:
-        sys.exit(f"{path.name}: no TrueType outlines (glyf); the app only embeds TrueType faces")
+    if "glyf" not in t and "CFF " not in t:
+        sys.exit(f"{path.name}: no TrueType (glyf) or CFF outlines")
     return {
         "id": path.stem,
         "file": path.name,
@@ -126,9 +126,10 @@ def main():
     ap.add_argument("--schema", type=int, default=1)
     args = ap.parse_args()
     folder = ROOT / f"v{args.schema}"
-    faces = [face_entry(p) for p in sorted(folder.glob("*.ttf"))]
+    files = sorted([*folder.glob("*.ttf"), *folder.glob("*.otf")], key=lambda p: p.name)
+    faces = [face_entry(p) for p in files]
     if not faces:
-        sys.exit(f"no .ttf files in {folder}")
+        sys.exit(f"no .ttf / .otf files in {folder}")
     manifest = {
         "schemaVersion": args.schema,
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

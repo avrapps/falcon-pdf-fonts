@@ -24,18 +24,21 @@ LICENSE                 SIL Open Font License 1.1 (Liberation fonts)
 LICENSE-Noto            SIL Open Font License 1.1 (Noto fonts)
 ```
 
-`v<N>/` is the manifest **schema** version. The app pins its schema version, reads
+`v<N>/` is the manifest **schema** version. **v1** = Liberation only (TrueType), read by app
+versions that embed whole TrueType programs. **v2** = Liberation + Noto for every script,
+including OpenType/CFF faces; read by app versions that subset through libfalconpdf and shape
+complex scripts. Older apps never see v2, so they can't pick a face they would mis-embed. The app pins its schema version, reads
 `v<N>/manifest.json`, picks a face by `familyClass` / `weight` / `italic` / `coverage`,
 downloads it and checks `sha256`.
 
-### Faces (v1)
+### Faces
 
 **Liberation 2.1.5**: Sans, Serif and Mono, each in Regular, Bold, Italic and Bold Italic
 (12 faces, ~0.3–0.4 MB each). Liberation has the same character widths as Arial/Helvetica,
 Times New Roman and Courier New, so edited paragraphs wrap like the originals. Coverage:
 Latin (including Central European and Vietnamese), Greek, Cyrillic.
 
-**Noto (Regular)**, one face per script, so every script the app supports has a font on
+**Noto (Regular), v2 only**, one face per script, so every script the app supports has a font on
 every platform (iOS has no system fonts to fall back on; macOS's Arial Unicode lacks the
 layout rules for several Indic scripts and Tibetan). The app embeds only the glyphs used and
 shapes complex scripts itself, so the face sizes don't reach the PDFs:
@@ -61,8 +64,9 @@ https://cdn.jsdelivr.net/gh/avrapps/falcon-pdf-fonts@<tag>/v1/<file>
 
 ## Updating
 
-1. Add or replace `.ttf` / `.otf` files in `v1/` (TrueType or CFF outlines; licence must allow embedding).
-2. `python3 tools/build_manifest.py` (it refuses fonts whose licence flag forbids embedding).
+1. Add or replace `.ttf` / `.otf` files in `v2/` (TrueType or CFF outlines; licence must allow embedding).
+   Leave `v1/` alone: it serves older app versions.
+2. `python3 tools/build_manifest.py --schema 2` (it refuses fonts whose licence flag forbids embedding).
 3. Commit on a branch, open a PR, merge, then move the release tag the app pins.
 
 ## Licence
